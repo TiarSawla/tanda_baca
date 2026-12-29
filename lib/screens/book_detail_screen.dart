@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +40,7 @@ class BookSummary extends StatelessWidget {
             child: SizedBox(
               width: 76,
               height: 114,
-              child: path == null || path.isEmpty
+              child: kIsWeb || path == null || path.isEmpty
                   ? fallback
                   : Image.file(
                       File(path),
@@ -233,39 +235,49 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     child: Scaffold(
       appBar: AppBar(title: const Text('Detail Buku')),
       body: SafeArea(
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          children: [
-            Card(child: BookSummary(book: book)),
-            const SizedBox(height: 16),
-            Text(book.kategori, style: Theme.of(context).textTheme.labelLarge),
-            const Divider(height: 32),
-            Text('Resensi', style: Theme.of(context).textTheme.titleMedium),
-            Text(
-              (book.resensi ?? '').trim().isEmpty
-                  ? 'Belum ada resensi'
-                  : book.resensi!,
-            ),
-            const SizedBox(height: 24),
-            Wrap(
-              spacing: 12,
-              children: [
-                FilledButton.icon(
-                  onPressed: busy ? null : () => change(false),
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit'),
-                ),
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Card(child: BookSummary(book: book)),
+              const SizedBox(height: 16),
+              Text(
+                book.kategori,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              const Divider(height: 32),
+              Text('Resensi', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                (book.resensi ?? '').trim().isEmpty
+                    ? 'Belum ada resensi'
+                    : book.resensi!,
+              ),
+              const SizedBox(height: 24),
+              Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: busy ? null : () => change(false),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Edit'),
+                    ),
                   ),
-                  onPressed: busy ? null : () => change(true),
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Hapus'),
-                ),
-              ],
-            ),
-          ],
+                  Expanded(
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                      onPressed: busy ? null : () => change(true),
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('Hapus'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     ),

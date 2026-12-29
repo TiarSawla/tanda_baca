@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -14,7 +16,9 @@ class DatabaseHelper {
   Future<Database> _open() async {
     try {
       return await openDatabase(
-        p.join(await getDatabasesPath(), 'tanda_baca.db'),
+        kIsWeb
+            ? 'tanda_baca.db'
+            : p.join(await getDatabasesPath(), 'tanda_baca.db'),
         version: 1,
         onCreate: (db, version) async {
           await db.execute('''

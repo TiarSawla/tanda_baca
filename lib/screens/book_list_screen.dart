@@ -12,68 +12,77 @@ class BookListScreen extends StatefulWidget {
 }
 
 class _BookListScreenState extends State<BookListScreen> {
-  late Future<List<BookLog>> books = DatabaseHelper.instance.getBooks();
+  List<BookLog> books = [];
+  bool loading = true;
+  bool failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    reload();
+  }
+
   Future<void> reload() async {
-    setState(() => books = DatabaseHelper.instance.getBooks());
     try {
-      await books;
+      final data = await DatabaseHelper.instance.getBooks();
+      if (!mounted) return;
+      setState(() {
+        books = data;
+        failed = false;
+        loading = false;
+      });
     } catch (_) {
-      /* FutureBuilder menampilkan tombol coba lagi. */
+      if (!mounted) return;
+      setState(() {
+        failed = true;
+        loading = false;
+      });
     }
+  }
+
+  Future<void> openDetail(BookLog book) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BookDetailScreen(book: book, onEdit: widget.onEdit),
+      ),
+    );
+    if (mounted) await reload();
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Daftar Bacaan')),
     body: SafeArea(
-      child: FutureBuilder(
-        future: books,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(
-              child: TextButton(
-                onPressed: reload,
-                child: const Text('Gagal memuat buku. Coba lagi'),
-              ),
-            );
-          }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final data = snapshot.requireData;
-          return RefreshIndicator(
-            onRefresh: reload,
-            child: ListView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(12),
-              itemCount: data.isEmpty ? 1 : data.length,
-              itemBuilder: (context, i) {
-                if (data.isEmpty) {
-                  return const Center(child: Text('Belum ada buku'));
-                }
-                final book = data[i];
-                return Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BookDetailScreen(
-                            book: book,
-                            onEdit: widget.onEdit,
-                          ),
-                        ),
-                      );
-                      if (mounted) reload();
-                    },
-                    child: BookSummary(book: book),
+      child: RefreshIndicator(
+        onRefresh: reload,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (loading)
+                const Center(child: CircularProgressIndicator())
+              else if (failed)
+                TextButton(
+                  onPressed: reload,
+                  child: const Text('Gagal memuat buku. Coba lagi'),
+                )
+              else if (books.isEmpty)
+                const Text('Belum ada buku', textAlign: TextAlign.center)
+              else
+                for (final book in books)
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => openDetail(book),
+                      child: BookSummary(book: book),
+                    ),
                   ),
-                );
-              },
-            ),
-          );
-        },
+            ],
+          ),
+        ),
       ),
     ),
   );
