@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../db/database_helper.dart';
 import '../models/book_log.dart';
@@ -31,7 +31,9 @@ class _BookListScreenState extends State<BookListScreen> {
         failed = false;
         loading = false;
       });
-    } catch (_) {
+    } catch (e, stackTrace) {
+      debugPrint('Error getBooks: $e');
+      debugPrint('$stackTrace');
       if (!mounted) return;
       setState(() {
         failed = true;
