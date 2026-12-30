@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../db/database_helper.dart';
 import '../models/book_log.dart';
+import 'book_form_screen.dart';
 
 typedef BookEditor = Future<void> Function(BuildContext context, BookLog book);
 
@@ -144,7 +145,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
         notify('Buku berhasil dihapus');
         Navigator.pop(context, true);
       } else {
-        await (widget.onEdit ?? quickEdit)(context, book);
+        await (widget.onEdit ?? bukaFormEdit)(context, book);
         final current = await db.getBook(book.id!);
         if (mounted && current != null) setState(() => book = current);
       }
@@ -155,129 +156,52 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     }
   }
 
-  // ponytail: edit ringkas sampai anggota 3 memasang onEdit.
-  Future<void> quickEdit(BuildContext context, BookLog book) async {
-    final key = GlobalKey<FormState>();
-    var pages = book.halamanDibaca.toString();
-    var review = book.resensi;
-    var status = book.status;
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        title: const Text('Edit bacaan'),
-        content: Form(
-          key: key,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<String>(
-                initialValue: status,
-                isExpanded: true,
-                items: [
-                  for (final s in ['Rencana', 'Sedang Dibaca', 'Selesai'])
-                    DropdownMenuItem(value: s, child: Text(s)),
-                ],
-                onChanged: (v) => status = v!,
-              ),
-              TextFormField(
-                initialValue: pages,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Halaman dibaca'),
-                onChanged: (v) => pages = v,
-                validator: (v) {
-                  final n = int.tryParse(v ?? '');
-                  return n == null || n < 0 || n > book.totalHalaman
-                      ? 'Masukkan 0–${book.totalHalaman}'
-                      : null;
-                },
-              ),
-              TextFormField(
-                initialValue: review,
-                maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Resensi'),
-                onChanged: (v) => review = v,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (key.currentState!.validate()) Navigator.pop(ctx, true);
-            },
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
-    );
-    if (saved != true) return;
-    final updated = BookLog.fromMap({
-      ...book.toMap(),
-      'halaman_dibaca': int.parse(pages),
-      'resensi': review,
-      'status': status,
-      'tanggal_selesai': status == 'Selesai' ? book.tanggalSelesai : null,
-    });
-    if (await DatabaseHelper.instance.updateBook(updated) != 1) {
-      throw StateError('Buku tidak ditemukan');
-    }
-    if (mounted) notify('Perubahan tersimpan');
-  }
-
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !busy,
     child: Scaffold(
       appBar: AppBar(title: const Text('Detail Buku')),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ListView(
           padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Card(child: BookSummary(book: book)),
-              const SizedBox(height: 16),
-              Text(
-                book.kategori,
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-              const Divider(height: 32),
-              Text('Resensi', style: Theme.of(context).textTheme.titleMedium),
-              Text(
-                (book.resensi ?? '').trim().isEmpty
-                    ? 'Belum ada resensi'
-                    : book.resensi!,
-              ),
-              const SizedBox(height: 24),
-              Row(
-                spacing: 12,
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: busy ? null : () => change(false),
-                      icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Edit'),
-                    ),
+          children: [
+            Card(child: BookSummary(book: book)),
+            const SizedBox(height: 16),
+            Text(
+              book.kategori,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            const Divider(height: 32),
+            Text('Resensi', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              (book.resensi ?? '').trim().isEmpty
+                  ? 'Belum ada resensi'
+                  : book.resensi!,
+            ),
+            const SizedBox(height: 24),
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: busy ? null : () => change(false),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit'),
                   ),
-                  Expanded(
-                    child: TextButton.icon(
-                      style: TextButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.error,
-                      ),
-                      onPressed: busy ? null : () => change(true),
-                      icon: const Icon(Icons.delete_outline),
-                      label: const Text('Hapus'),
+                ),
+                Expanded(
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
                     ),
+                    onPressed: busy ? null : () => change(true),
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Hapus'),
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     ),

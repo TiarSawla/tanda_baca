@@ -48,7 +48,10 @@ class _MainNavigationState extends State<MainNavigation> {
       extendBody: true, // Supaya navbar benar-benar mengambang di atas konten
       body: _selectedIndex == 0
           ? HomeScreen(key: ValueKey('home_$_refreshCounter'))
-          : BookListScreen(key: ValueKey('list_$_refreshCounter')),
+          : BookListScreen(
+              key: ValueKey('list_$_refreshCounter'),
+              onEdit: bukaFormEdit,
+            ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(

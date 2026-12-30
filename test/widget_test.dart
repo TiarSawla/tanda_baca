@@ -35,10 +35,31 @@ void main() {
     }
 
     await tap('Edit');
-    await tester.enterText(find.byType(TextFormField).first, '101');
-    await tap('Simpan');
-    expect(find.text('Masukkan 0–100'), findsOneWidget);
-    await tap('Batal');
+    expect(find.text('Edit Bacaan'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Judul Buku'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Penulis'), findsOneWidget);
+    expect(find.text('Kategori'), findsOneWidget);
+    expect(find.text('Status Baca'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Halaman Dibaca'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Total Halaman'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Halaman Dibaca'),
+      '101',
+    );
+    await tester.scrollUntilVisible(
+      find.text('Simpan Perubahan'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tap('Simpan Perubahan');
+    expect(
+      find.text('Halaman dibaca tidak boleh melebihi total halaman'),
+      findsOneWidget,
+    );
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tap('Hapus');
     expect(find.byType(AlertDialog), findsOneWidget);
     await tap('Batal');

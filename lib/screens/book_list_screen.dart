@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../db/database_helper.dart';
 import '../models/book_log.dart';
 import 'book_detail_screen.dart';
+import 'book_form_screen.dart';
 
 class BookListScreen extends StatefulWidget {
   const BookListScreen({super.key, this.onEdit});
@@ -46,7 +47,10 @@ class _BookListScreenState extends State<BookListScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => BookDetailScreen(book: book, onEdit: widget.onEdit),
+        builder: (_) => BookDetailScreen(
+          book: book,
+          onEdit: widget.onEdit ?? bukaFormEdit,
+        ),
       ),
     );
     if (mounted) await reload();
@@ -58,32 +62,29 @@ class _BookListScreenState extends State<BookListScreen> {
     body: SafeArea(
       child: RefreshIndicator(
         onRefresh: reload,
-        child: SingleChildScrollView(
+        child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (loading)
-                const Center(child: CircularProgressIndicator())
-              else if (failed)
-                TextButton(
-                  onPressed: reload,
-                  child: const Text('Gagal memuat buku. Coba lagi'),
-                )
-              else if (books.isEmpty)
-                const Text('Belum ada buku', textAlign: TextAlign.center)
-              else
-                for (final book in books)
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => openDetail(book),
-                      child: BookSummary(book: book),
-                    ),
+          children: [
+            if (loading)
+              const Center(child: CircularProgressIndicator())
+            else if (failed)
+              TextButton(
+                onPressed: reload,
+                child: const Text('Gagal memuat buku. Coba lagi'),
+              )
+            else if (books.isEmpty)
+              const Text('Belum ada buku', textAlign: TextAlign.center)
+            else
+              for (final book in books)
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => openDetail(book),
+                    child: BookSummary(book: book),
                   ),
-            ],
-          ),
+                ),
+          ],
         ),
       ),
     ),
