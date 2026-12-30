@@ -277,63 +277,105 @@ class _BookFormScreenState extends State<BookFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(modeEdit ? 'Edit Bacaan' : 'Tambah Bacaan'),
+        title: Text(modeEdit ? 'Edit Bacaan' : 'Tambah Bacaan'), titleTextStyle: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Color(0xFF141312), letterSpacing: -0.5)
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Row(
             children: [
-              Container(
-                width: 80,
-                height: 115,
-                color: Colors.grey.shade200,
-                child: !adaGambar || kIsWeb
-                    ? const Icon(Icons.menu_book, size: 40)
-                    : Image.file(
-                        File(gambarPath!),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            const Icon(Icons.menu_book, size: 40),
-                      ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              ElevatedButton(
+                onPressed: sedangMenyimpan ? null : pilihGambar,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFF7F5F2),
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    side: const BorderSide(
+                      color: Color(0xFFD8795D),
+                      width: 1.2,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Sampul Buku (Opsional)',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    Icon(
+                      adaGambar ? Icons.edit : Icons.add_photo_alternate,
+                      color: const Color(0xFFD8795D),
+                      size: 30,
                     ),
-                    const SizedBox(height: 8),
-                    ElevatedButton(
-                      onPressed: sedangMenyimpan ? null : pilihGambar,
-                      child: Text(adaGambar ? 'Ganti Gambar' : 'Pilih Gambar'),
+                    const SizedBox(width: 14),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          adaGambar ? 'Ganti Sampul Buku' : 'Pilih Sampul Buku',
+                          style: const TextStyle(
+                            color: Color(0xFF141312),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Unggah dari galeri atau kamera • Opsional',
+                          style: TextStyle(
+                            color: Color(0xFF73706C),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
                     ),
-                    if (adaGambar)
-                      TextButton(
-                        onPressed: sedangMenyimpan ? null : hapusGambar,
-                        child: const Text('Hapus Gambar'),
-                      ),
                   ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          TextField(
-            controller: judul,
-            decoration: const InputDecoration(
-              labelText: 'Judul Buku',
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children:[
+              Text('Judul Buku', style: TextStyle(color: Color(0xFF141312), fontSize: 14, fontWeight: FontWeight.w500)),
+              SizedBox(height: 8),
+              TextField(
+                controller: judul,
+                decoration: const InputDecoration(
+                  filled: true,
+                  fillColor: Color(0xFFF7F5F2),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                    borderSide: BorderSide.none
+                  ),
+                  hintText: 'Masukkan judul buku',
+                  hintStyle: TextStyle(color: Color(0xFF9E9A95), fontSize: 15,)
+                ),
+              ),
+            ]
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: penulis,
-            decoration: const InputDecoration(
-              labelText: 'Penulis',
-            ),
+          const SizedBox(height: 16),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children:[
+              Text('Penulis', style: TextStyle(color: Color(0xFF141312), fontSize: 14, fontWeight: FontWeight.w500)),
+              SizedBox(height: 8),
+              TextField(
+                controller: penulis,
+                decoration: const InputDecoration(
+                  filled: true,
+                  fillColor: Color(0xFFF7F5F2),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                    borderSide: BorderSide.none
+                  ),
+                  hintText: 'Contoh: J.K. Rowling',
+                  hintStyle: TextStyle(color: Color(0xFF9E9A95), fontSize: 15,)
+                ),
+              ),
+            ]
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(

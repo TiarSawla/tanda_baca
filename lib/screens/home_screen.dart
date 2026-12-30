@@ -149,26 +149,26 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget buatChipFilter(String nilaiStatus, String label) {
     final aktif = filterStatus == nilaiStatus;
-    return GestureDetector(
-      onTap: () {
+    return ElevatedButton(
+      onPressed: () {
         setState(() {
           filterStatus = nilaiStatus;
         });
       },
-      child: Container(
-        alignment: Alignment.center,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: aktif ? warnaOranye : warnaCard,
+        foregroundColor: aktif ? warnaPutih : warnaAbu,
+        elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        decoration: BoxDecoration(
-          color: aktif ? warnaOranye : warnaCard,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(100),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: aktif ? warnaPutih : warnaAbu,
-            fontSize: 13.5,
-            fontWeight: aktif ? FontWeight.w600 : FontWeight.w500,
-          ),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 13.5,
+          fontWeight: aktif ? FontWeight.w600 : FontWeight.w500,
         ),
       ),
     );
@@ -235,7 +235,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: warnaHitam,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          height: 1.2,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -297,14 +296,21 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           const SizedBox(height: 18),
-          GestureDetector(
-            onTap: () => bukaDetail(buku),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              decoration: BoxDecoration(
-                color: warnaHitam,
-                borderRadius: BorderRadius.circular(100),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => bukaDetail(buku),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: warnaHitam,
+                foregroundColor: warnaPutih,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(100),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -332,7 +338,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget buatCardTerbaru(BookLog buku) {
-    return GestureDetector(
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
       onTap: () => bukaDetail(buku),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,7 +354,6 @@ class _HomeScreenState extends State<HomeScreen> {
               color: warnaHitam,
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              height: 1.2,
             ),
           ),
           const SizedBox(height: 2),
@@ -359,7 +365,6 @@ class _HomeScreenState extends State<HomeScreen> {
               color: warnaOranye,
               fontSize: 11.5,
               fontWeight: FontWeight.w500,
-              height: 1.2,
             ),
           ),
           const Spacer(),
@@ -370,7 +375,6 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(
               color: warnaAbu,
               fontSize: 10.5,
-              height: 1.2,
             ),
           ),
           const SizedBox(height: 2),
@@ -383,7 +387,6 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(
               color: warnaAbu,
               fontSize: 10.5,
-              height: 1.2,
             ),
           ),
         ],
@@ -414,7 +417,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 letterSpacing: -0.5,
-                height: 1.2,
               ),
             ),
             const SizedBox(height: 2),
@@ -424,15 +426,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: warnaAbu,
                 fontSize: 14,
                 fontWeight: FontWeight.normal,
-                height: 1.2,
               ),
             ),
           ],
         ),
       ),
-      body: RefreshIndicator(
-        color: warnaOranye,
-        onRefresh: ambilDataBuku,
+      body: Padding(
+        padding: const EdgeInsets.only(top: 12),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
