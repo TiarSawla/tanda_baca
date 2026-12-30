@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'main_navigation.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -17,10 +17,8 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _pindahKeHome() async {
-    // Tahan layar selama 2.5 detik sebelum pindah otomatis
     await Future.delayed(const Duration(milliseconds: 2500));
 
-    // Cegah error jika layar sudah ditutup sebelum timer selesai
     if (!mounted) return;
 
     Navigator.pushReplacement(
